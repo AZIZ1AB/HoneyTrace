@@ -9,7 +9,7 @@ import {
 import type { TransactionReceipt, TransactionResponse } from "ethers";
 import HoneyTraceArtifact from "../contracts/HoneyTrace.json";
 import deployment from "../contracts/deployment.json";
-import { REQUIRED_CHAIN_ID, getEthereum } from "./walletService";
+import { REQUIRED_CHAIN_ID, assertNetworkAvailable, getEthereum } from "./walletService";
 import type { StakeholderRole } from "../types";
 
 export const CONTRACT_ADDRESS = deployment.contractAddress;
@@ -65,6 +65,7 @@ export type Submitted = (hash: string) => void;
 const ABI = HoneyTraceArtifact.abi;
 
 function readContract(): Contract {
+  assertNetworkAvailable();
   const provider = new JsonRpcProvider(deployment.rpcUrl);
   return new Contract(CONTRACT_ADDRESS, ABI, provider);
 }
@@ -73,6 +74,7 @@ async function writeContract(role?: StakeholderRole): Promise<{
   contract: Contract;
   address: string;
 }> {
+  assertNetworkAvailable();
   const ethereum = getEthereum();
   const provider = new BrowserProvider(ethereum);
   const network = await provider.getNetwork();

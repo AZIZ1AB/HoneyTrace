@@ -18,6 +18,8 @@ import { getStakeholders, registerStakeholder } from "../services/stakeholderSer
 import { getBatches, recordBatchStage, transferCustody } from "../services/batchService";
 import { getSupplyChain } from "../services/supplyChainService";
 import { getPublicBatch } from "../services/publicTraceService";
+import { getTotalBatches } from "../services/blockchain";
+import { requestNetworkSwitch } from "../services/walletService";
 
 vi.mock("../services/stakeholderService", () => ({
   ROLES: ["Beekeeper", "Processor", "Distributor", "Retailer"],
@@ -389,5 +391,14 @@ describe("HoneyTrace frontend workflows", () => {
     expect(screen.getByText("Saida apiary")).toBeInTheDocument();
     expect(screen.getByText("1 / 7 recorded")).toBeInTheDocument();
     expect(getPublicBatch).toHaveBeenCalledWith("1");
+  });
+
+  it("prevents hosted builds configured for Hardhat Local from accessing the device RPC", async () => {
+    vi.stubEnv("PROD", true);
+
+    await expect(getTotalBatches()).rejects.toThrow("cannot access a local RPC");
+    await expect(requestNetworkSwitch()).rejects.toThrow("cannot access a local RPC");
+
+    vi.unstubAllEnvs();
   });
 });

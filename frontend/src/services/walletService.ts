@@ -11,6 +11,14 @@ export const CHAIN_NAMES: Record<number, string> = {
   31337: REQUIRED_NETWORK,
 };
 
+export function assertNetworkAvailable(): void {
+  if (import.meta.env.PROD && REQUIRED_CHAIN_ID === 31337) {
+    throw new Error(
+      "This hosted preview is configured for Hardhat Local and cannot access a local RPC. Configure a public network before enabling blockchain features.",
+    );
+  }
+}
+
 export interface EthereumProvider extends Eip1193Provider {
   on(event: string, listener: (...args: unknown[]) => void): void;
   removeListener(event: string, listener: (...args: unknown[]) => void): void;
@@ -55,6 +63,7 @@ export async function detectConnection(): Promise<{ address: string; chainId: nu
 }
 
 export async function requestNetworkSwitch(): Promise<void> {
+  assertNetworkAvailable();
   const ethereum = getEthereum();
   const chainId = "0x7a69";
   try {

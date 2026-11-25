@@ -25,6 +25,7 @@ In MetaMask, connect to Hardhat Local at `http://127.0.0.1:8545` with chain ID `
 
 The root route (`/`) is the landing page. Open the partner dashboard at `/app`; public batch lookup is at `/traceability`.
 The optional scroll-story landing experiment is at `/story`; the original landing page remains at `/`.
+The Vercel deployment is currently a UI preview. Production builds refuse to query the device-local Hardhat RPC; configure and deploy to a public chain before enabling hosted blockchain reads and transactions.
 Choose Light, Dark, Liquid Glass or Liquid Glass Bold in **Settings → Appearance**; the preference is saved in the current browser.
 Each batch detail page generates a QR label linking to its public traceability record, with print and PNG download options. The generated link uses the app's current origin; use a publicly reachable deployment before printing labels intended for customers.
 
