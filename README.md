@@ -1,54 +1,99 @@
 # HoneyTrace
 
-HoneyTrace is a React/Vite DApp for on-chain honey batch traceability, backed by the `HoneyTrace` Solidity contract.
+HoneyTrace is an educational DApp prototype for tracing honey batches from harvest to retail. Stakeholders record supply-chain updates on a Solidity contract, while customers can inspect a batch history without connecting a wallet.
+
+> **Demo status:** [Open the Vercel preview](https://honey-trace-roan.vercel.app). It is a UI preview, not a public blockchain deployment. The app is currently configured for a local Hardhat chain; hosted builds intentionally refuse to contact a visitor's local RPC. Run the project locally to try the blockchain workflows.
+
+## What it includes
+
+- MetaMask connection and role-aware partner workflows
+- Batch registration, sequential stage updates, and custody handoffs
+- Batch history, public traceability lookup, and QR label generation
+- Dashboard and analytics pages backed by contract data when run locally
+- Light, dark, and Liquid Glass appearance themes
+- Solidity contract tests and automated frontend flow tests
+
+## Technology
+
+React, TypeScript, Vite, ethers.js, Solidity, Hardhat 3, MetaMask, and React Router.
 
 ## Run locally
 
-Run these commands from the repository root in separate terminals:
+Requirements: Node.js/npm and MetaMask.
 
-```powershell
-npx hardhat node
-```
+1. Install the root Hardhat dependencies from the repository root:
 
-```powershell
-npx hardhat ignition deploy ignition/modules/HoneyTrace.ts --network localhost
-```
+   ```powershell
+   npm install
+   ```
 
-Then start the frontend:
+2. Install frontend dependencies in a second terminal:
 
-```powershell
-Set-Location frontend
-npm run dev
-```
+   ```powershell
+   Set-Location frontend
+   npm install
+   ```
 
-In MetaMask, connect to Hardhat Local at `http://127.0.0.1:8545` with chain ID `31337`. Read-only traceability pages use the local RPC directly and do not require a wallet.
+3. Start a local Hardhat node from the repository root:
 
-The root route (`/`) is the landing page. Open the partner dashboard at `/app`; public batch lookup is at `/traceability`.
-The optional scroll-story landing experiment is at `/story`; the original landing page remains at `/`.
-The Vercel deployment is currently a UI preview. Production builds refuse to query the device-local Hardhat RPC; configure and deploy to a public chain before enabling hosted blockchain reads and transactions.
-Choose Light, Dark, Liquid Glass or Liquid Glass Bold in **Settings → Appearance**; the preference is saved in the current browser.
-Each batch detail page generates a QR label linking to its public traceability record, with print and PNG download options. The generated link uses the app's current origin; use a publicly reachable deployment before printing labels intended for customers.
+   ```powershell
+   npx hardhat node
+   ```
 
-The latest Ignition address is recorded in `ignition/deployments/chain-31337/deployed_addresses.json` and copied to `frontend/src/contracts/deployment.json`. Keep the frontend copy in sync if the address changes.
+4. In another terminal, deploy the contract to that node:
 
-## Local chain resets
+   ```powershell
+   npx hardhat ignition deploy ignition/modules/HoneyTrace.ts --network localhost
+   ```
 
-Restarting the Hardhat node clears its contract state. Redeploy after a restart:
+5. Start the frontend:
+
+   ```powershell
+   Set-Location frontend
+   npm run dev
+   ```
+
+Add Hardhat Local to MetaMask with RPC URL `http://127.0.0.1:8545` and chain ID `31337`. Use only the disposable test accounts and private keys printed by your local Hardhat node. Never use those keys for real funds or share them.
+
+The account that deploys the contract is the Admin. Use it to register stakeholder wallets, then switch MetaMask to each registered test wallet to try its role.
+
+## Contract address configuration
+
+The Ignition command writes a deployment record for the local chain to `ignition/deployments/chain-31337/deployed_addresses.json`. In it, `HoneyTraceModule#HoneyTrace` is the deployed contract address.
+
+The frontend does not read that Ignition file directly. It reads `frontend/src/contracts/deployment.json`, which provides the chain ID, contract address, and RPC URL used by the frontend services. After deploying or resetting a chain, compare the Ignition output with this frontend configuration and update it if the address or network settings differ. The frontend ABI is stored separately in `frontend/src/contracts/HoneyTrace.json`.
+
+Restarting the local Hardhat node clears its blockchain state, including registered stakeholders and batches. Redeploy to the new node before testing again:
 
 ```powershell
 npx hardhat ignition deploy ignition/modules/HoneyTrace.ts --network localhost --reset
 ```
 
-Update `frontend/src/contracts/deployment.json` from the resulting `deployed_addresses.json` if the deployed address differs. Existing batches and stakeholders on the old in-memory chain are not recoverable.
+The local address may be the same after a reset, but the new node has fresh state. Do not treat the Hardhat Local address as a public or production contract address.
+
+## Routes
+
+| Route | Purpose |
+| --- | --- |
+| `/` | Main landing page |
+| `/story` | Optional scroll-driven landing-page experiment |
+| `/app` | Partner workspace |
+| `/traceability` | Public batch lookup |
 
 ## Validation
 
+Run the Solidity contract tests from the repository root:
+
 ```powershell
 npx hardhat test
-Set-Location frontend
+```
+
+Run frontend checks from `frontend`:
+
+```powershell
 npm test
 npm run lint
 npm run build
 ```
 
-The frontend flow tests cover Admin stakeholder registration, role-gated stage progression and custody handoffs, and wallet-free public batch lookup. Blockchain service calls are isolated at the UI boundary in these tests; contract behavior is covered by the Hardhat suite.
+Frontend workflow tests cover stakeholder registration, stage progression, custody handoffs, and public lookup. They mock blockchain services at the UI boundary; contract rules are tested by the Hardhat suite.
